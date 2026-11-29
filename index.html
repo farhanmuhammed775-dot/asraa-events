@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="description" content="asraa events — Luxury Catering &amp; Event Management Digital Menu &amp; Guest Experience" />
+  <title>asraa events | Today's Menus</title>
+
+  <!-- Performance: Preconnect to asset & database CDNs -->
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (Zero-build setup ready for GitHub + Vercel) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            gold: '#C59B27',
+            'gold-light': '#D4AF37',
+            charcoal: '#1E1E1E',
+            'emerald-brand': '#0F5132',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Low-processor optimized custom styles (No blur, no heavy shadows, GPU-only marquee) -->
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="bg-ivory text-charcoal font-sans antialiased min-h-screen selection:bg-gold-light/30">
+
+  <!-- =========================================================
+       1. TOP NAVBAR (With Secret Triple-Tap Admin Trigger)
+       ========================================================= -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-white border-b border-gold/40 select-none cursor-pointer" title="asraa events">
+    <div class="max-w-xl mx-auto px-4 h-16 flex items-center justify-center gap-3">
+      <div id="nav-logo-wrap" class="w-10 h-10 rounded-full border border-gold/60 bg-ivory flex items-center justify-center overflow-hidden shrink-0">
+        <!-- Dynamically replaced if custom logo URL exists -->
+        <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.2 4.6L19 9l-3.5 3.4.8 4.9L12 15l-4.3 2.3.8-4.9L5 9l4.8-1.4L12 3z" />
+        </svg>
+      </div>
+      <div class="text-center">
+        <h1 id="nav-brand-name" class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-charcoal lowercase leading-tight">
+          asraa events
+        </h1>
+        <p id="nav-brand-tagline" class="text-[10px] uppercase tracking-[0.22em] text-gold font-semibold">
+          Luxury Catering &amp; Events
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. LIVE SLIDING FEEDBACK TICKER (Left-to-Right GPU Marquee)
+       Displays ONLY Overall Food Ratings & Overall Service Ratings
+       ========================================================= -->
+  <section id="feedback-ticker-section" aria-label="Live Guest Ratings" class="bg-white border-b border-gold/30 py-2.5 overflow-hidden">
+    <div id="ticker-wrapper" class="ticker-wrapper">
+      <div id="feedback-ticker-track" class="ticker-track">
+        <!-- Populated dynamically from Firestore (duplicated halves for seamless L-to-R loop) -->
+        <div class="ticker-half flex items-center gap-3 px-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ivory border border-gold/40 text-xs font-medium text-charcoal whitespace-nowrap">
+            <span class="text-gold font-bold">★ 5.0</span>
+            <span class="font-semibold text-gold uppercase text-[10px] tracking-wider">Food</span>
+            <span>Loading live guest reviews...</span>
+          </span>
+        </div>
+        <div class="ticker-half flex items-center gap-3 px-2" aria-hidden="true">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ivory border border-gold/40 text-xs font-medium text-charcoal whitespace-nowrap">
+            <span class="text-gold font-bold">★ 5.0</span>
+            <span class="font-semibold text-gold uppercase text-[10px] tracking-wider">Food</span>
+            <span>Loading live guest reviews...</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Mode Banner (Shown ONLY when Firebase config placeholders are still untouched) -->
+  <div id="demo-mode-banner" class="hidden max-w-xl mx-auto px-4 pt-3">
+    <div class="bg-white border border-gold/50 rounded-xl px-3.5 py-2 text-xs text-charcoal flex items-center justify-between gap-2">
+      <span><strong class="text-gold">Preview Mode:</strong> Add Firebase &amp; Cloudinary keys in <code class="bg-ivory px-1 py-0.5 rounded border border-gold/30">js/config.js</code> for live sync.</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN SPA CONTAINER
+       ========================================================= -->
+  <main class="max-w-xl mx-auto px-4 pb-12">
+
+    <!-- ───────────────────────────────────────────────────────
+         VIEW 1: LANDING PAGE (Exact Top-to-Bottom Order)
+         ─────────────────────────────────────────────────────── -->
+    <section id="view-home" class="pt-6">
+      <!-- 3. "Today's Menus" Highlight Heading -->
+      <div class="flex items-center justify-center gap-3 mb-6">
+        <span class="h-[1px] flex-1 bg-gold/50"></span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold tracking-wide text-gold text-center">
+          Today's Menus
+        </h2>
+        <span class="h-[1px] flex-1 bg-gold/50"></span>
+      </div>
+
+      <!-- 4. Stacked Category Navigation Buttons (Exact Order) -->
+      <nav aria-label="Menu Categories" class="flex flex-col gap-3.5">
+        <!-- Button 1: Main Course -->
+        <button type="button" data-category="Main Course"
+          class="cat-nav-btn w-full bg-white border border-gold/60 rounded-2xl px-5 py-4 flex items-center justify-between text-left tap-scale active:bg-ivory transition-transform">
+          <div class="flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-xl bg-ivory border border-gold/40 flex items-center justify-center text-gold shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h18M5 13a7 7 0 0114 0M12 6V4m-5 9v2a3 3 0 003 3h4a3 3 0 003-3v-2" />
+              </svg>
+            </span>
+            <div>
+              <span class="block text-lg font-bold text-charcoal tracking-tight">Main Course</span>
+              <span class="block text-xs text-charcoal/65">Signature royal feasts &amp; entrées</span>
+            </div>
+          </div>
+          <span class="text-gold text-xl font-semibold" aria-hidden="true">→</span>
+        </button>
+
+        <!-- Button 2: Desserts -->
+        <button type="button" data-category="Desserts"
+          class="cat-nav-btn w-full bg-white border border-gold/60 rounded-2xl px-5 py-4 flex items-center justify-between text-left tap-scale active:bg-ivory transition-transform">
+          <div class="flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-xl bg-ivory border border-gold/40 flex items-center justify-center text-gold shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2 0 3.5 1.5 3.5 3.5 0 .6-.1 1.1-.4 1.5H8.9A3.4 3.4 0 018.5 6.5C8.5 4.5 10 3 12 3zM5 11h14l-1.5 9h-11L5 11z" />
+              </svg>
+            </span>
+            <div>
+              <span class="block text-lg font-bold text-charcoal tracking-tight">Desserts</span>
+              <span class="block text-xs text-charcoal/65">Artisanal sweets &amp; warm delicacies</span>
+            </div>
+          </div>
+          <span class="text-gold text-xl font-semibold" aria-hidden="true">→</span>
+        </button>
+
+        <!-- Button 3: Drinks -->
+        <button type="button" data-category="Drinks"
+          class="cat-nav-btn w-full bg-white border border-gold/60 rounded-2xl px-5 py-4 flex items-center justify-between text-left tap-scale active:bg-ivory transition-transform">
+          <div class="flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-xl bg-ivory border border-gold/40 flex items-center justify-center text-gold shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 4h10l-1.2 9.5a3.8 3.8 0 01-7.6 0L7 4zm5 13v4m-3 0h6" />
+              </svg>
+            </span>
+            <div>
+              <span class="block text-lg font-bold text-charcoal tracking-tight">Drinks</span>
+              <span class="block text-xs text-charcoal/65">Mocktails, coolers &amp; specialty brews</span>
+            </div>
+          </div>
+          <span class="text-gold text-xl font-semibold" aria-hidden="true">→</span>
+        </button>
+
+        <!-- Button 4: Special Dishes -->
+        <button type="button" data-category="Special Dishes"
+          class="cat-nav-btn w-full bg-white border border-gold/60 rounded-2xl px-5 py-4 flex items-center justify-between text-left tap-scale active:bg-ivory transition-transform">
+          <div class="flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-xl bg-ivory border border-gold/40 flex items-center justify-center text-gold shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3l-4.8 2.6.9-5.4L4.2 8.7l5.4-.8L12 3z" />
+              </svg>
+            </span>
+            <div>
+              <span class="block text-lg font-bold text-charcoal tracking-tight">Special Dishes</span>
+              <span class="block text-xs text-charcoal/65">Chef's exclusive showcase creations</span>
+            </div>
+          </div>
+          <span class="text-gold text-xl font-semibold" aria-hidden="true">→</span>
+        </button>
+
+        <!-- Button 5: Connect Our Team (Distinct Deep Emerald #0F5132) -->
+        <button type="button" id="btn-connect-team"
+          class="w-full mt-2 bg-emerald-brand border border-gold-light rounded-2xl px-5 py-4 flex items-center justify-between text-left text-white tap-scale transition-transform">
+          <div class="flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-xl bg-white/10 border border-gold-light/50 flex items-center justify-center text-gold-light shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2m18 0v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M10 10a4 4 0 100-8 4 4 0 000 8z" />
+              </svg>
+            </span>
+            <div>
+              <span class="block text-lg font-bold text-white tracking-tight">Connect Our Team</span>
+              <span class="block text-xs text-gold-light font-medium">Organizers, Supervisors &amp; Company Info</span>
+            </div>
+          </div>
+          <span class="text-gold-light text-xl font-semibold" aria-hidden="true">→</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ───────────────────────────────────────────────────────
+         VIEW 2: CATEGORY VIEW (Strict 2-Column Grid)
+         ─────────────────────────────────────────────────────── -->
+    <section id="view-category" class="hidden pt-4">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <button type="button" id="btn-back-to-menu"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-gold/50 text-sm font-semibold text-charcoal tap-scale">
+          <span>←</span>
+          <span>Back to Menu</span>
+        </button>
+        <span id="category-dish-count" class="text-xs font-semibold uppercase tracking-wider text-gold"></span>
+      </div>
+
+      <h2 id="category-view-title" class="font-serif text-2xl font-bold text-charcoal mb-4 pb-2 border-b border-gold/30">
+        Main Course
+      </h2>
+
+      <!-- Strict 2-column grid (2 dishes per row) -->
+      <div id="category-dishes-grid" class="grid grid-cols-2 gap-3">
+        <!-- Dish cards injected here -->
+      </div>
+
+      <div id="category-empty-state" class="hidden bg-white border border-gold/40 rounded-2xl p-8 text-center mt-2">
+        <p class="text-sm font-medium text-charcoal/70">No dishes have been added to this category yet.</p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────────────────────
+         VIEW 3: DISH DETAIL VIEW + RATE FOOD + RATE SERVICE & TIPPING
+         ─────────────────────────────────────────────────────── -->
+    <section id="view-dish" class="hidden pt-4">
+      <div class="flex items-center justify-between mb-4">
+        <button type="button" id="btn-back-to-category"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-gold/50 text-sm font-semibold text-charcoal tap-scale">
+          <span>←</span>
+          <span id="dish-back-label">Back</span>
+        </button>
+        <span id="dish-detail-category-badge" class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white border border-gold/50 text-gold"></span>
+      </div>
+
+      <!-- High-res Dish Photo + Title + Description Card -->
+      <article class="bg-white border border-gold/50 rounded-2xl overflow-hidden">
+        <div class="w-full aspect-[4/3] sm:aspect-[16/10] bg-ivory overflow-hidden border-b border-gold/30">
+          <img id="dish-detail-image" src="" alt="" loading="lazy" decoding="async"
+            class="w-full h-full object-cover" />
+        </div>
+        <div class="p-4 sm:p-5">
+          <h2 id="dish-detail-title" class="font-serif text-2xl font-bold text-charcoal leading-snug"></h2>
+          <p id="dish-detail-description" class="mt-2.5 text-sm leading-relaxed text-charcoal/85 whitespace-pre-line"></p>
+        </div>
+      </article>
+
+      <!-- Action Buttons Stacked: "Rate Our Food" followed directly by "Rate Our Service" -->
+      <div class="mt-4 flex flex-col gap-3">
+        <!-- 3. Rate Our Food Button -->
+        <button type="button" id="btn-toggle-food-rate"
+          class="w-full bg-gold border border-gold text-white rounded-2xl px-5 py-3.5 font-bold text-base flex items-center justify-between tap-scale">
+          <span class="flex items-center gap-2">
+            <span>★</span>
+            <span>Rate Our Food</span>
+          </span>
+          <span id="icon-food-drawer" class="text-sm font-semibold">Open ▾</span>
+        </button>
+
+        <!-- Rate Our Food Drawer/Panel -->
+        <div id="panel-rate-food" class="hidden bg-white border border-gold/60 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-serif text-lg font-bold text-charcoal">Share Your Dish Feedback</h3>
+            <span class="text-[11px] font-semibold text-gold uppercase tracking-wider">Shown on Live Ticker</span>
+          </div>
+
+          <form id="form-rate-food" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1.5">Your Rating *</label>
+              <div id="food-stars" class="flex items-center gap-2" data-rating="0">
+                <button type="button" data-star="1" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="1 star">★</button>
+                <button type="button" data-star="2" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="2 stars">★</button>
+                <button type="button" data-star="3" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="3 stars">★</button>
+                <button type="button" data-star="4" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="4 stars">★</button>
+                <button type="button" data-star="5" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="5 stars">★</button>
+                <span id="food-star-label" class="ml-2 text-xs font-semibold text-gold">Tap stars</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="food-guest-name" class="block text-xs font-semibold text-charcoal/80 mb-1">Your Name (Optional)</label>
+              <input id="food-guest-name" type="text" maxlength="40" placeholder="e.g. Aarav / Table 4"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/40 text-sm text-charcoal focus:outline-none focus:border-gold" />
+            </div>
+
+            <div>
+              <label for="food-review-text" class="block text-xs font-semibold text-charcoal/80 mb-1">Review / Comment</label>
+              <textarea id="food-review-text" rows="2" maxlength="160" placeholder="How did you enjoy this dish?"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/40 text-sm text-charcoal focus:outline-none focus:border-gold"></textarea>
+            </div>
+
+            <button type="submit" id="btn-submit-food-rating"
+              class="w-full bg-charcoal text-white rounded-xl py-3 text-sm font-bold tap-scale">
+              Submit Food Rating
+            </button>
+          </form>
+        </div>
+
+        <!-- 4. Rate Our Service Button (Placed directly below "Rate Our Food") -->
+        <button type="button" id="btn-toggle-service-rate"
+          class="w-full bg-white border border-gold/70 text-charcoal rounded-2xl px-5 py-3.5 font-bold text-base flex items-center justify-between tap-scale">
+          <span class="flex items-center gap-2">
+            <span class="text-gold">✦</span>
+            <span>Rate Our Service</span>
+          </span>
+          <span id="icon-service-drawer" class="text-sm font-semibold text-gold">Open ▾</span>
+        </button>
+
+        <!-- Rate Our Service & Staff Panel (Styled similarly to description panel) -->
+        <div id="panel-rate-service" class="hidden space-y-4">
+          <!-- Sub-panel A: Overall Catering & Event Service Rating (Feeds Marquee) -->
+          <div class="bg-white border border-gold/60 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif text-lg font-bold text-charcoal">Overall Catering Service</h3>
+              <span class="text-[11px] font-semibold text-gold uppercase tracking-wider">Public Ticker</span>
+            </div>
+
+            <form id="form-rate-service" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-charcoal/80 mb-1.5">Overall Service Rating *</label>
+                <div id="service-stars" class="flex items-center gap-2" data-rating="0">
+                  <button type="button" data-star="1" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="1 star">★</button>
+                  <button type="button" data-star="2" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="2 stars">★</button>
+                  <button type="button" data-star="3" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="3 stars">★</button>
+                  <button type="button" data-star="4" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="4 stars">★</button>
+                  <button type="button" data-star="5" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="5 stars">★</button>
+                  <span id="service-star-label" class="ml-2 text-xs font-semibold text-gold">Tap stars</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="service-guest-name" class="block text-xs font-semibold text-charcoal/80 mb-1">Your Name (Optional)</label>
+                <input id="service-guest-name" type="text" maxlength="40" placeholder="Guest Name"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/40 text-sm text-charcoal focus:outline-none focus:border-gold" />
+              </div>
+
+              <div>
+                <label for="service-review-text" class="block text-xs font-semibold text-charcoal/80 mb-1">Service Feedback</label>
+                <textarea id="service-review-text" rows="2" maxlength="160" placeholder="Tell us about our hospitality &amp; presentation..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/40 text-sm text-charcoal focus:outline-none focus:border-gold"></textarea>
+              </div>
+
+              <button type="submit" id="btn-submit-service-rating"
+                class="w-full bg-charcoal text-white rounded-xl py-3 text-sm font-bold tap-scale">
+                Submit Service Rating
+              </button>
+            </form>
+          </div>
+
+          <!-- Sub-panel B: Employee / Server Rating & GPay Tipping (PRIVATE - Never on Marquee) -->
+          <div class="bg-white border border-gold/60 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="font-serif text-lg font-bold text-charcoal">Rate &amp; Tip Your Server</h3>
+              <span class="text-[11px] font-semibold text-emerald-brand uppercase tracking-wider">Private</span>
+            </div>
+            <p class="text-xs text-charcoal/65 mb-3">Select the staff member who served you to leave private feedback or send a direct GPay tip.</p>
+
+            <!-- Selectable Staff Profile List -->
+            <div id="service-staff-selector" class="grid grid-cols-2 gap-2.5 mb-3">
+              <!-- Populated dynamically -->
+            </div>
+            <div id="service-staff-empty" class="hidden text-xs text-charcoal/65 bg-ivory border border-gold/30 rounded-xl p-3 text-center">
+              No service staff profiles added yet.
+            </div>
+
+            <!-- Selected Staff Rating & GPay Tipping Box -->
+            <div id="selected-staff-box" class="hidden border-t border-gold/30 pt-3.5 mt-3 space-y-3.5">
+              <div class="flex items-center gap-3 bg-ivory border border-gold/40 rounded-xl p-3">
+                <img id="selected-staff-photo" src="" alt="" class="w-12 h-12 rounded-full object-cover border border-gold/50 shrink-0 bg-white" />
+                <div class="min-w-0 flex-1">
+                  <p id="selected-staff-name" class="font-bold text-sm text-charcoal truncate"></p>
+                  <p id="selected-staff-role" class="text-xs text-gold font-semibold truncate"></p>
+                </div>
+              </div>
+
+              <!-- GPay Tipping Section -->
+              <div id="staff-gpay-card" class="bg-ivory border border-emerald-brand/30 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-brand">GPay / UPI Tip</span>
+                  <span id="selected-staff-gpay" class="text-sm font-bold text-charcoal font-mono"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btn-copy-gpay"
+                    class="px-3 py-2.5 rounded-xl bg-white border border-gold/60 text-xs font-bold text-charcoal tap-scale">
+                    Copy GPay Number
+                  </button>
+                  <a id="btn-upi-pay" href="#"
+                    class="px-3 py-2.5 rounded-xl bg-emerald-brand text-white text-xs font-bold text-center tap-scale">
+                    Tip via UPI / GPay
+                  </a>
+                </div>
+              </div>
+
+              <!-- Private Staff Rating Form -->
+              <form id="form-rate-staff" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-charcoal/80 mb-1">Server Rating (Private to Admin) *</label>
+                  <div id="staff-stars" class="flex items-center gap-2" data-rating="0">
+                    <button type="button" data-star="1" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="1 star">★</button>
+                    <button type="button" data-star="2" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="2 stars">★</button>
+                    <button type="button" data-star="3" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="3 stars">★</button>
+                    <button type="button" data-star="4" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="4 stars">★</button>
+                    <button type="button" data-star="5" class="star-btn text-2xl text-gray-300 leading-none p-1" aria-label="5 stars">★</button>
+                    <span id="staff-star-label" class="ml-2 text-xs font-semibold text-gold">Tap stars</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="staff-review-text" class="block text-xs font-semibold text-charcoal/80 mb-1">Private Note for Management</label>
+                  <textarea id="staff-review-text" rows="2" maxlength="160" placeholder="Appreciate their service or share private feedback..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/40 text-sm text-charcoal focus:outline-none focus:border-gold"></textarea>
+                </div>
+
+                <button type="submit" id="btn-submit-staff-rating"
+                  class="w-full bg-emerald-brand text-white rounded-xl py-3 text-sm font-bold tap-scale">
+                  Submit Private Staff Rating
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────────────────────
+         VIEW 4: CONNECT OUR TEAM
+         ─────────────────────────────────────────────────────── -->
+    <section id="view-team" class="hidden pt-4 space-y-5">
+      <div class="flex items-center justify-between">
+        <button type="button" id="btn-back-from-team"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-gold/50 text-sm font-semibold text-charcoal tap-scale">
+          <span>←</span>
+          <span>Back</span>
+        </button>
+        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-brand">Hospitality Desk</span>
+      </div>
+
+      <div>
+        <h2 class="font-serif text-2xl font-bold text-charcoal">Organizers &amp; Supervisors</h2>
+        <p class="text-xs text-charcoal/70 mt-0.5">Reach our on-site event leadership directly.</p>
+      </div>
+
+      <!-- Team Directory Cards -->
+      <div id="team-directory-list" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+      <div id="team-empty-state" class="hidden bg-white border border-gold/40 rounded-2xl p-6 text-center text-sm text-charcoal/70">
+        No organizers or supervisors listed yet.
+      </div>
+
+      <!-- Event Management Company Profile Card -->
+      <div class="bg-white border border-gold/60 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center gap-2 border-b border-gold/30 pb-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-brand"></span>
+          <h3 class="font-serif text-xl font-bold text-charcoal">Event Management Company</h3>
+        </div>
+        <div class="space-y-2 text-sm">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-gold font-bold block">Company Name</span>
+            <p id="company-profile-name" class="font-bold text-charcoal text-base"></p>
+          </div>
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-gold font-bold block">Office Address</span>
+            <p id="company-profile-address" class="text-charcoal/85"></p>
+          </div>
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-gold font-bold block">Primary Contact Numbers</span>
+            <div id="company-profile-phones" class="flex flex-wrap gap-2 mt-1"></div>
+          </div>
+          <div id="company-profile-links-wrap" class="pt-1">
+            <span class="text-[11px] uppercase tracking-wider text-gold font-bold block mb-1.5">Email &amp; Social</span>
+            <div id="company-profile-links" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────────────────────
+         VIEW 5: SECRET ADMIN PANEL (Authenticated Only)
+         ─────────────────────────────────────────────────────── -->
+    <section id="view-admin" class="hidden pt-4 space-y-4">
+      <div class="bg-white border border-gold/60 rounded-2xl p-4 flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-gold">Secret Admin Panel</span>
+          <h2 class="font-serif text-xl font-bold text-charcoal">asraa events Manager</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-admin-exit"
+            class="px-3 py-2 rounded-xl bg-ivory border border-gold/50 text-xs font-bold text-charcoal tap-scale">
+            Live Menu
+          </button>
+          <button type="button" id="btn-admin-logout"
+            class="px-3 py-2 rounded-xl bg-charcoal text-white text-xs font-bold tap-scale">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin 4-Tab Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist">
+        <button type="button" data-admin-tab="company" class="admin-tab-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-gold bg-gold text-white">
+          1. Event &amp; Team
+        </button>
+        <button type="button" data-admin-tab="dishes" class="admin-tab-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-gold/50 bg-white text-charcoal">
+          2. Dishes
+        </button>
+        <button type="button" data-admin-tab="staff" class="admin-tab-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-gold/50 bg-white text-charcoal">
+          3. Service Staff
+        </button>
+        <button type="button" data-admin-tab="ratings" class="admin-tab-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-gold/50 bg-white text-charcoal">
+          4. Feedback
+        </button>
+      </div>
+
+      <!-- TAB 1: Event & Company Details + Organizers/Supervisors -->
+      <div id="admin-tab-company" class="space-y-4">
+        <form id="form-admin-company" class="bg-white border border-gold/50 rounded-2xl p-4 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-charcoal border-b border-gold/30 pb-2">Event &amp; Company Details</h3>
+
+          <div class="flex items-center gap-3">
+            <img id="admin-logo-preview" src="" alt="Event Logo" class="w-14 h-14 rounded-full object-cover border border-gold/50 bg-ivory shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="admin-logo-file" class="text-xs font-semibold text-charcoal/80">Navbar Event Logo (Device / Cloudinary)</label>
+                <span id="admin-logo-status" class="text-[11px] font-semibold text-gold"></span>
+              </div>
+              <input id="admin-logo-file" type="file" accept="image/*" class="block w-full text-xs text-charcoal" />
+              <input id="admin-logo-url" type="text" inputmode="url" placeholder="Or paste Cloudinary image URL"
+                class="mt-1.5 w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="admin-event-name" class="block text-xs font-semibold mb-1">Navbar Event Name</label>
+              <input id="admin-event-name" type="text" required placeholder="asraa events"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label for="admin-company-name" class="block text-xs font-semibold mb-1">Company Name</label>
+              <input id="admin-company-name" type="text" required placeholder="Asraa Events &amp; Royal Catering"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="admin-company-address" class="block text-xs font-semibold mb-1">Office Address</label>
+            <textarea id="admin-company-address" rows="2" placeholder="Full office address"
+              class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="admin-company-phones" class="block text-xs font-semibold mb-1">Primary Contact Numbers (comma-separated)</label>
+              <input id="admin-company-phones" type="text" placeholder="+91 98765 43210, +91 91234 56789"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label for="admin-company-email" class="block text-xs font-semibold mb-1">Contact Email</label>
+              <input id="admin-company-email" type="email" placeholder="hello@asraaevents.com"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="admin-company-instagram" class="block text-xs font-semibold mb-1">Instagram URL (Optional)</label>
+              <input id="admin-company-instagram" type="url" placeholder="https://instagram.com/..."
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label for="admin-company-website" class="block text-xs font-semibold mb-1">Website URL (Optional)</label>
+              <input id="admin-company-website" type="url" placeholder="https://..."
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+          </div>
+
+          <button type="submit" id="btn-save-company" class="w-full bg-charcoal text-white rounded-xl py-3 text-sm font-bold tap-scale">
+            Save Event &amp; Company Details
+          </button>
+        </form>
+
+        <!-- Organizers & Supervisors Manager -->
+        <div class="bg-white border border-gold/50 rounded-2xl p-4 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-charcoal border-b border-gold/30 pb-2">Organizers &amp; Supervisors (Connect Our Team)</h3>
+
+          <form id="form-admin-team" class="space-y-3">
+            <input type="hidden" id="admin-team-id" value="" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="admin-team-name" class="block text-xs font-semibold mb-1">Full Name *</label>
+                <input id="admin-team-name" type="text" required placeholder="e.g. Rohan Mehta"
+                  class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+              </div>
+              <div>
+                <label for="admin-team-role" class="block text-xs font-semibold mb-1">Role *</label>
+                <input id="admin-team-role" type="text" required placeholder="e.g. Event Organizer / Floor Supervisor"
+                  class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="admin-team-phone" class="block text-xs font-semibold mb-1">Contact Number *</label>
+                <input id="admin-team-phone" type="tel" required placeholder="+91 9876543210"
+                  class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <img id="admin-team-preview" src="" alt="Team Photo" class="w-12 h-12 rounded-full object-cover border border-gold/50 bg-ivory shrink-0" />
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <label for="admin-team-file" class="text-xs font-semibold">Photo (Device / Cloudinary)</label>
+                    <span id="admin-team-status" class="text-[11px] font-semibold text-gold"></span>
+                  </div>
+                  <input id="admin-team-file" type="file" accept="image/*" class="block w-full text-xs" />
+                  <input id="admin-team-photo" type="text" inputmode="url" placeholder="Or paste Cloudinary URL"
+                    class="mt-1 w-full px-3 py-1.5 rounded-xl bg-ivory border border-gold/40 text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="submit" id="btn-save-team" class="flex-1 bg-emerald-brand text-white rounded-xl py-2.5 text-sm font-bold tap-scale">
+                Save Team Member
+              </button>
+              <button type="button" id="btn-cancel-team-edit" class="hidden px-4 bg-ivory border border-gold/50 rounded-xl text-xs font-bold">
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          <div id="admin-team-list" class="space-y-2 pt-2 border-t border-gold/20"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Dish Upload & Category Manager -->
+      <div id="admin-tab-dishes" class="hidden space-y-4">
+        <form id="form-admin-dish" class="bg-white border border-gold/50 rounded-2xl p-4 space-y-3">
+          <h3 id="admin-dish-form-title" class="font-serif text-lg font-bold text-charcoal border-b border-gold/30 pb-2">Add New Dish</h3>
+          <input type="hidden" id="admin-dish-id" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="admin-dish-category" class="block text-xs font-semibold mb-1">Category *</label>
+              <select id="admin-dish-category" required class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-gold/40 text-sm font-medium">
+                <option value="Main Course">Main Course</option>
+                <option value="Desserts">Desserts</option>
+                <option value="Drinks">Drinks</option>
+                <option value="Special Dishes">Special Dishes</option>
+              </select>
+            </div>
+            <div>
+              <label for="admin-dish-title" class="block text-xs font-semibold mb-1">Dish Title *</label>
+              <input id="admin-dish-title" type="text" required placeholder="e.g. Royal Saffron Biryani"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="admin-dish-desc" class="block text-xs font-semibold mb-1">Description &amp; Ingredients *</label>
+            <textarea id="admin-dish-desc" rows="3" required placeholder="Rich description, key spices, allergens..."
+              class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm"></textarea>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <img id="admin-dish-preview" src="" alt="Dish Preview" class="w-16 h-16 rounded-xl object-cover border border-gold/50 bg-ivory shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="admin-dish-file" class="text-xs font-semibold">Dish Photo (Upload from Device) *</label>
+                <span id="admin-dish-status" class="text-[11px] font-semibold text-gold"></span>
+              </div>
+              <input id="admin-dish-file" type="file" accept="image/*" class="block w-full text-xs mb-1.5" />
+              <input id="admin-dish-photo" type="text" inputmode="url" placeholder="Cloudinary URL (auto-filled after upload)"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-xs" />
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="submit" id="btn-save-dish" class="flex-1 bg-gold text-white rounded-xl py-3 text-sm font-bold tap-scale">
+              Publish Dish
+            </button>
+            <button type="button" id="btn-cancel-dish-edit" class="hidden px-4 bg-ivory border border-gold/50 rounded-xl text-xs font-bold">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white border border-gold/50 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-serif text-lg font-bold text-charcoal">Existing Dishes</h3>
+            <select id="admin-dish-filter" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-gold/40 text-xs font-semibold">
+              <option value="ALL">All Categories</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Drinks">Drinks</option>
+              <option value="Special Dishes">Special Dishes</option>
+            </select>
+          </div>
+          <div id="admin-dishes-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Service Staff Manager (Ratings & GPay Tips) -->
+      <div id="admin-tab-staff" class="hidden space-y-4">
+        <form id="form-admin-staff" class="bg-white border border-gold/50 rounded-2xl p-4 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-charcoal border-b border-gold/30 pb-2">Add Service Staff (Ratings &amp; GPay Tips)</h3>
+          <input type="hidden" id="admin-staff-id" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="admin-staff-name" class="block text-xs font-semibold mb-1">Staff Name *</label>
+              <input id="admin-staff-name" type="text" required placeholder="e.g. Imran Khan"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label for="admin-staff-role" class="block text-xs font-semibold mb-1">Role *</label>
+              <input id="admin-staff-role" type="text" required placeholder="e.g. Captain / Serving Boy / Supervisor"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="admin-staff-gpay" class="block text-xs font-semibold mb-1">GPay Number or UPI ID *</label>
+              <input id="admin-staff-gpay" type="text" required placeholder="9876543210 or name@okicici"
+                class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold/40 text-sm" />
+            </div>
+            <div class="flex items-center gap-2.5">
+              <img id="admin-staff-preview" src="" alt="Staff Photo" class="w-12 h-12 rounded-full object-cover border border-gold/50 bg-ivory shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="admin-staff-file" class="text-xs font-semibold">Photo (Optional / Device)</label>
+                  <span id="admin-staff-status" class="text-[11px] font-semibold text-gold"></span>
+                </div>
+                <input id="admin-staff-file" type="file" accept="image/*" class="block w-full text-xs" />
+                <input id="admin-staff-photo" type="text" inputmode="url" placeholder="Or paste Cloudinary URL"
+                  class="mt-1 w-full px-3 py-1.5 rounded-xl bg-ivory border border-gold/40 text-xs" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="submit" id="btn-save-staff" class="flex-1 bg-emerald-brand text-white rounded-xl py-3 text-sm font-bold tap-scale">
+              Save Staff Member
+            </button>
+            <button type="button" id="btn-cancel-staff-edit" class="hidden px-4 bg-ivory border border-gold/50 rounded-xl text-xs font-bold">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white border border-gold/50 rounded-2xl p-4 space-y-2">
+          <h3 class="font-serif text-lg font-bold text-charcoal mb-2">Active Service Staff</h3>
+          <div id="admin-staff-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Feedback & Ratings Viewer -->
+      <div id="admin-tab-ratings" class="hidden space-y-4">
+        <div class="bg-white border border-gold/50 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-serif text-lg font-bold text-charcoal">Guest Feedback &amp; Ratings</h3>
+            <button type="button" id="btn-refresh-ratings" class="px-3 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-bold text-charcoal">
+              Refresh
+            </button>
+          </div>
+
+          <!-- Separate Clean Tabs for Food, Overall Service, Individual Staff -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-rating-subtab="food" class="rating-subtab-btn py-2 px-2 rounded-xl text-xs font-bold bg-gold text-white border border-gold">
+              Food Ratings
+            </button>
+            <button type="button" data-rating-subtab="service" class="rating-subtab-btn py-2 px-2 rounded-xl text-xs font-bold bg-ivory text-charcoal border border-gold/40">
+              Service Ratings
+            </button>
+            <button type="button" data-rating-subtab="staff" class="rating-subtab-btn py-2 px-2 rounded-xl text-xs font-bold bg-ivory text-charcoal border border-gold/40">
+              Staff (Private)
+            </button>
+          </div>
+
+          <div id="admin-ratings-list" class="space-y-2.5 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       ADMIN LOGIN MODAL (Opened via Triple-Tap on Navbar)
+       ========================================================= -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-charcoal/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="w-full max-w-sm bg-white border border-gold rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-gold/30 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-gold">Authorized Access</span>
+          <h2 id="admin-modal-title" class="font-serif text-xl font-bold text-charcoal">Admin Sign In</h2>
+        </div>
+        <button type="button" id="btn-close-login-modal" class="w-8 h-8 rounded-full bg-ivory border border-gold/40 text-charcoal font-bold" aria-label="Close">✕</button>
+      </div>
+
+      <form id="form-admin-login" class="space-y-3">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold text-charcoal/80 mb-1">Admin Username</label>
+          <input id="login-username" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="asraa events"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/40 text-sm focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-charcoal/80 mb-1">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/40 text-sm focus:outline-none focus:border-gold" />
+        </div>
+        <p id="login-error-msg" class="hidden text-xs font-semibold text-red-600"></p>
+        <button type="submit" id="btn-login-submit" class="w-full bg-charcoal text-white rounded-xl py-3 text-sm font-bold tap-scale">
+          Sign In to Admin Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION
+       ========================================================= -->
+  <div id="toast" role="status" aria-live="polite"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-2.5 rounded-xl bg-charcoal text-white border border-gold text-xs font-semibold text-center">
+  </div>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    function validRating(data) {
+      return data.rating is number
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.createdAt is number;
+    }
+
+    // Public read for branding, menu dishes, organizers, and service staff
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /dishes/{dishId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /team_members/{memberId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /service_staff/{staffId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Publicly readable & creatable ratings (shown on live ticker)
+    match /food_ratings/{ratingId} {
+      allow read: if true;
+      allow create: if validRating(request.resource.data);
+      allow delete, update: if isAdmin();
+    }
+
+    match /service_ratings/{ratingId} {
+      allow read: if true;
+      allow create: if validRating(request.resource.data);
+      allow delete, update: if isAdmin();
+    }
+
+    // Private staff ratings: guests can submit, ONLY authenticated admins can read/delete
+    match /staff_ratings/{ratingId} {
+      allow create: if validRating(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

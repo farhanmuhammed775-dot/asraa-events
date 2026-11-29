@@ -1,0 +1,76 @@
+/* ==========================================================================
+   ashara events — Ultra-Lightweight 60fps Mobile-First Styles
+   Rules: Zero backdrop-filter, zero heavy drop shadows, GPU-only transforms.
+   ========================================================================== */
+
+:root {
+  --bg-ivory: #FAF8F5;
+  --surface-white: #FFFFFF;
+  --gold-primary: #C59B27;
+  --gold-accent: #D4AF37;
+  --charcoal: #1E1E1E;
+  --emerald: #0F5132;
+}
+
+/* Prevent double-tap zoom delay on interactive elements & secret navbar */
+#main-navbar,
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Compositor-only tactile press feedback (60fps on budget phones) */
+.tap-scale {
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+  will-change: transform;
+}
+
+.tap-scale:active {
+  transform: scale(0.985);
+}
+
+/* ==========================================================================
+   GPU-Accelerated Left-to-Right Sliding Feedback Marquee
+   ========================================================================== */
+.ticker-wrapper {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  /* Left-to-Right continuous slide using pure GPU translate3d */
+  animation: ticker-ltr var(--ticker-duration, 32s) linear infinite;
+}
+
+.ticker-half {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Pause seamlessly on mouse hover or touch hold */
+.ticker-wrapper:hover .ticker-track,
+.ticker-wrapper.is-paused .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Star button active color */
+.star-btn.is-active {
+  color: #D4AF37;
+}

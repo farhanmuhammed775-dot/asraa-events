@@ -1,0 +1,5 @@
+firestore.rules
+vercel.json
+wrangler.jsonc
+README.md
+.assetsignore
